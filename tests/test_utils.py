@@ -15,6 +15,7 @@ import pytest
 
 from pytest_memray.utils import WriteEnabledDirectoryAction
 from pytest_memray.utils import parse_memory_string
+from pytest_memray.utils import sizeof_fmt
 from pytest_memray.plugin import cli_hist
 
 
@@ -146,3 +147,20 @@ def test_histogram_with_only_zero_byte_allocations():
 
     # THEN
     assert histogram == "█    "
+
+
+@pytest.mark.parametrize(
+    "size, expected",
+    [
+        (0, "0.0B"),
+        (1023, "1023.0B"),
+        (1024, "1.0KiB"),
+        (1024**2 - 1, "1.0MiB"),
+        (1024**2 - 40, "1.0MiB"),
+        (1024**2 - 104, "1023.9KiB"),
+        (1024**3 - 1, "1.0GiB"),
+        (-(1024**2 - 1), "-1.0MiB"),
+    ],
+)
+def test_sizeof_fmt_rounds_up_to_next_unit(size, expected):
+    assert sizeof_fmt(size) == expected
