@@ -16,6 +16,7 @@ import pytest
 from pytest_memray.utils import WriteEnabledDirectoryAction
 from pytest_memray.utils import parse_memory_string
 from pytest_memray.plugin import cli_hist
+from pytest_memray.plugin import histogram
 
 
 @pytest.mark.parametrize(
@@ -146,3 +147,31 @@ def test_histogram_with_only_zero_byte_allocations():
 
     # THEN
     assert histogram == "█    "
+
+
+def test_histogram_counts_values_equal_to_high():
+    # GIVEN
+    values = [1, 2, 3, 4, 5]
+
+    # WHEN
+    bins = histogram(values, low=1, high=5, bins=4)
+
+    # THEN
+    assert bins == [1, 1, 1, 2]
+    assert sum(bins) == len(values)
+
+
+@pytest.mark.parametrize(
+    "allocations, bins, expected",
+    [
+        ([5, 10], 2, "██"),
+        ([1024, 1024**2], 2, "██"),
+        ([1, 2, 4, 8], 4, "████"),
+    ],
+)
+def test_histogram_includes_largest_allocation(allocations, bins, expected):
+    # WHEN
+    histogram_txt = cli_hist(allocations, bins=bins)
+
+    # THEN
+    assert histogram_txt == expected
