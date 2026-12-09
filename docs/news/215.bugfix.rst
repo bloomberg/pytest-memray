@@ -1,0 +1,1 @@
+Fix memory sizes just under a unit boundary being shown as ``1024.0KiB`` instead of ``1.0MiB``.
