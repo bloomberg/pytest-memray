@@ -14,8 +14,10 @@ from pytest import Config
 
 def sizeof_fmt(num: int | float, suffix: str = "B") -> str:
     for unit in ["", "Ki", "Mi", "Gi", "Ti", "Pi", "Ei", "Zi"]:
-        if abs(num) < 1024.0:
-            return f"{num:3.1f}{unit}{suffix}"
+        formatted = f"{num:3.1f}"
+        # Check the rounded value, so 1023.96KiB is shown as 1.0MiB, not 1024.0KiB
+        if abs(float(formatted)) < 1024.0:
+            return f"{formatted}{unit}{suffix}"
         num /= 1024.0
     return f"{num:.1f}{'Yi'}{suffix}"
 
