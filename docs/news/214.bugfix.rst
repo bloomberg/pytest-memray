@@ -1,0 +1,1 @@
+Fix the memory histogram in the terminal summary not counting the test with the largest allocation.
