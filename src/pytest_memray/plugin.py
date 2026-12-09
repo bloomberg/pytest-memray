@@ -106,7 +106,8 @@ def histogram(
 
     """
     step = ((high - low) / bins) or low or 1
-    dist = collections.Counter((x - low) // step for x in iterable)
+    # Values equal to ``high`` land on index ``bins``; keep them in the last bin
+    dist = collections.Counter(min((x - low) // step, bins - 1) for x in iterable)
     return [dist[b] for b in range(bins)]
 
 
