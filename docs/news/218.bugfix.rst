@@ -1,0 +1,1 @@
+Use only the closest memray marker, so a function marker overrides a module or class one.
