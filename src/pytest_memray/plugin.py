@@ -328,10 +328,14 @@ class Manager:
         if report.when != "call" or report.outcome != "passed":
             return None
 
+        applied: set[str] = set()
         for marker in item.iter_markers():
             maybe_marker_fn = MARKERS.get(marker.name)
-            if not maybe_marker_fn:
+            # Markers come closest first, so a function marker overrides
+            # the same marker set on its class or module.
+            if not maybe_marker_fn or marker.name in applied:
                 continue
+            applied.add(marker.name)
             marker_fn: PluginFn = cast(PluginFn, maybe_marker_fn)
             result = self.results.get(item.nodeid)
             if not result:
